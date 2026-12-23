@@ -12,8 +12,6 @@ import {
   switchAccount,
 } from 'vtex'
 
-import { QueryStringInfo } from '@vtex/api'
-
 interface AppData {
   vendor: string
   name: string
@@ -34,12 +32,14 @@ const execRelease = async (appInfo: AppData, sessionToken: string, force: boolea
   const context = { account: appInfo.vendor, workspace: 'master', authToken: sessionToken }
   const registry = createRegistryClient(context)
   const path = `${appInfo.vendor}.${appInfo.name}`
-  const appQueryString: QueryStringInfo = {
-    name: 'ignoreWaitPeriod',
-    value: force,
-  }
 
-  await registry.validateApp(path, appInfo.version, appQueryString)
+  // The signature of `registry.validateApp` differs between @vtex/api majors and newer
+  // ones drop the query string, so the request is sent directly. `http` is protected.
+  await (registry as any).http.patch(
+    `/registry/${path}/${appInfo.version}`,
+    { patchState: 'validate' },
+    { params: { ignoreWaitPeriod: force }, metric: 'registry-validate' }
+  )
 }
 
 const deployRelease = async (app: string, force: boolean): Promise<boolean> => {
