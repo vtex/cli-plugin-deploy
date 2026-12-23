@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+### Fixed
+- [force] Send `ignoreWaitPeriod` again when the host CLI uses a newer `@vtex/api` (vtex/toolbelt#1282)
 
 ## [0.3.1] - 2021-03-30
 ### Fixed
